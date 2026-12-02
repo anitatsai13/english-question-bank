@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>英文題庫練習網</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3b5bb5">
@@ -14,10 +15,11 @@
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <style>
   :root{
-    --bg:#f2f4fa; --card:#ffffff; --ink:#1f2433; --muted:#5d6680;
-    --brand:#3b5bb5; --brand-d:#2b4590; --brand-l:#e6ecfa;
-    --warn:#e8890c; --warn-bg:#fff7e8; --tip-bg:#f0faf4; --tip-bd:#3a9e63;
-    --ok:#2f9e5f; --bad:#d84a3f; --line:#dbe1ee; --shadow:0 4px 18px rgba(40,60,120,.08);
+    color-scheme:dark;
+    --bg:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8;
+    --brand:#60a5fa; --brand-d:#93c5fd; --brand-l:#1e3a5f;
+    --warn:#fbbf24; --warn-bg:#33260b; --tip-bg:#0e2e20; --tip-bd:#1e6b47;
+    --ok:#4ade80; --bad:#f87171; --line:#334155; --shadow:0 6px 20px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -127,6 +129,11 @@
     .tabs{gap:6px}.tab{font-size:.9rem;padding:10px 4px}
     .flab{flex-basis:40px;font-size:.82rem}
   }
+  .chip,.opt,.fin-in,.pgtop button{background:#253349;color:var(--ink)}
+  .tab,.btn.ghost{background:#253349;color:var(--muted)}
+  .passage{background:#253349;color:var(--ink)}
+  .opt.right,.fin-in.ok,.fb.ok{background:#0e2e20}
+  .opt.wrong,.fin-in.no,.fb.no{background:#36171d}
 </style>
 </head>
 <body>
