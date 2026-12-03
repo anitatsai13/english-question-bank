@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
 <title>英文題庫練習網</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3b5bb5">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,21 +19,21 @@
 <style>
   :root{
     color-scheme:dark;
-    --bg:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8;
-    --brand:#60a5fa; --brand-d:#93c5fd; --brand-l:#1e3a5f;
-    --warn:#fbbf24; --warn-bg:#33260b; --tip-bg:#0e2e20; --tip-bd:#1e6b47;
-    --ok:#4ade80; --bad:#f87171; --line:#334155; --shadow:0 6px 20px rgba(0,0,0,.35);
+    --bg:#111713; --card:#202C24; --ink:#F3F7F0; --muted:#B2C9A8;
+    --brand:#A7D78C; --brand-d:#D0ECC0; --brand-l:#263829;
+    --warn:#FBBF24; --warn-bg:#33260B; --tip-bg:#14281A; --tip-bd:#4ADE80;
+    --ok:#4ADE80; --bad:#F87171; --line:rgba(167,215,140,.20); --shadow:none;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  /* 英文字型排在中文字型前面：’ “ ” 這類標點才不會被中文字型畫成全形寬 */
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-    background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55}
-  header{background:linear-gradient(135deg,#3b5bb5,#2c3f86);color:#fff;padding:22px 16px 16px;text-align:center}
-  header h1{margin:0;font-size:1.55rem;letter-spacing:.02em}
-  header p{margin:6px 0 0;opacity:.88;font-size:.9rem}
-  .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-  .links a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:4px 12px}
+  body{margin:0;font-family:"Plus Jakarta Sans","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55;letter-spacing:-.01em}
+  header{background:#18211B;color:var(--ink);padding:24px 16px 18px;text-align:center;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:1.75rem;letter-spacing:-.025em;font-weight:500}
+  header p{margin:6px 0 0;color:var(--muted);font-size:.9rem;font-weight:500}
+  .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .links a{color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:500;border:1.5px solid rgba(167,215,140,.28);border-radius:12px;padding:6px 14px;background:rgba(167,215,140,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.15s}
+  .links a:hover{background:rgba(167,215,140,.22);border-color:rgba(208,236,192,.6)}
   .wrap{max-width:920px;margin:0 auto;padding:14px 14px 40px}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
   .chip{padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;
@@ -129,11 +132,14 @@
     .tabs{gap:6px}.tab{font-size:.9rem;padding:10px 4px}
     .flab{flex-basis:40px;font-size:.82rem}
   }
-  .chip,.opt,.fin-in,.pgtop button{background:#253349;color:var(--ink)}
-  .tab,.btn.ghost{background:#253349;color:var(--muted)}
-  .passage{background:#253349;color:var(--ink)}
-  .opt.right,.fin-in.ok,.fb.ok{background:#0e2e20}
-  .opt.wrong,.fin-in.no,.fb.no{background:#36171d}
+  .qcfg,.qcard,.card{background:linear-gradient(180deg,rgba(167,215,140,.22) 0%,rgba(101,163,13,.12) 34%,rgba(32,44,36,.84) 72%,rgba(24,33,27,.96) 100%);border:1.5px solid rgba(167,215,140,.24);border-radius:24px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(226,242,213,.26),0 18px 40px rgba(0,0,0,.35)}
+  .chip,.opt,.fin-in,.pgtop button,.tab,.btn.ghost{background:rgba(167,215,140,.09);color:var(--ink);border:1.5px solid rgba(167,215,140,.24);border-radius:12px;font-weight:500;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .tab.active,.chip.active,.btn.primary{background:rgba(167,215,140,.24);color:#F3F7F0;border:1.5px solid rgba(208,236,192,.68);font-weight:600;box-shadow:0 4px 16px rgba(167,215,140,.14)}
+  .btn.primary,.tag{border-radius:9999px}
+  .tag{background:#E2F2D5;color:#1A2E14;font-weight:600}
+  .passage{background:#18211B;color:var(--ink);border:1px solid var(--line);border-radius:16px}
+  .opt.right,.fin-in.ok,.fb.ok{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.45)}
+  .opt.wrong,.fin-in.no,.fb.no{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.45)}
 </style>
 </head>
 <body>
