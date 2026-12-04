@@ -28,13 +28,15 @@
   html{-webkit-text-size-adjust:100%}
   body{margin:0;font-family:"Plus Jakarta Sans","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
     background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55;letter-spacing:-.01em}
-  header{background:#162640;color:var(--ink);padding:24px 16px 18px;text-align:center;border-bottom:1px solid #2b3d5c}
-  header h1{margin:0;font-size:1.75rem;letter-spacing:-.025em;font-weight:700}
-  header p{margin:6px 0 0;color:var(--muted);font-size:.9rem;font-weight:500}
-  .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-  .links a{color:#e2e8f0;text-decoration:none;font-size:.82rem;font-weight:600;border:1px solid #3b5580;border-radius:10px;padding:6px 14px;background:#1e293b;transition:.15s}
+  header{position:sticky;top:0;z-index:40;background:rgba(22,38,64,.92);backdrop-filter:blur(10px);color:var(--ink);padding:10px 16px;border-bottom:1px solid #2b3d5c}
+  .hinner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hbrand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.25rem;letter-spacing:-.02em;font-weight:700}
+  header p{margin:0;color:var(--muted);font-size:.82rem;font-weight:500}
+  .links{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+  .links a{color:#e2e8f0;text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid #3b5580;border-radius:10px;padding:5px 12px;background:#1e293b;transition:.15s}
   .links a:hover{background:#205bd8;color:#ffffff;border-color:#205bd8}
-  .wrap{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+  .wrap{max-width:1040px;margin:0 auto;padding:14px 16px 56px}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
   .chip{padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;
     color:var(--muted);font-weight:700;cursor:pointer;font-size:.88rem;transition:.15s;font-family:inherit}
@@ -136,20 +138,31 @@
   .tabs{background:#162640;padding:5px;border-radius:14px;border:1px solid #2b3d5c}
   .tab{background:transparent;color:#94a3b8;border:none;border-radius:10px;font-weight:600}
   .chip,.opt,.fin-in,.pgtop button,.btn.ghost{background:#1e293b;color:var(--ink);border:1px solid #334155;border-radius:10px;font-weight:500}
-  .opt{background:#162032}
+  .opt{background:#162032;transition:transform .12s cubic-bezier(.22,1,.36,1),border-color .15s,background-color .15s}
+  .opt:not(:disabled):hover{background:#233148;border-color:#60a5fa}
+  .opt:not(:disabled):active{transform:scale(.985)}
   .tab.active,.chip.active,.btn.primary{background:#205bd8;color:#ffffff;border-color:#205bd8;font-weight:600;box-shadow:0 6px 16px rgba(32,91,216,.3)}
   .btn.primary,.tag{border-radius:999px}
-  .tag{background:#d7ecdf;color:#14223d;font-weight:600}
+  .tag{background:rgba(96,165,250,.15);color:#93c5fd;border:1px solid rgba(96,165,250,.28);font-weight:700}
+  .tag.exam{background:rgba(251,146,60,.18);color:#fb923c;border-color:rgba(251,146,60,.35)}
+  .bl{border-bottom:2px solid #f472b6;color:#f472b6}
   .passage{background:#162032;color:var(--ink);border:1px solid #334155;border-radius:14px}
-  .opt.right,.fin-in.ok,.fb.ok{background:rgba(32,91,216,.20);border-color:#3b82f6}
-  .opt.wrong,.fin-in.no,.fb.no{background:rgba(174,67,53,.20);border-color:#ef4444}
+  .opt.right,.fin-in.ok,.fb.ok{background:rgba(74,222,128,.14);border-color:#4ade80;color:#86efac}
+  .opt.wrong,.fin-in.no,.fb.no{background:rgba(248,113,113,.14);border-color:#f87171;color:#fca5a5}
+  .backtop{position:fixed;right:18px;bottom:22px;z-index:50;width:42px;height:42px;border-radius:999px;border:1px solid #3b5580;background:rgba(22,38,64,.92);color:#93c5fd;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;transition:.15s}
+  .backtop.show{display:flex}
+  .backtop:hover{background:#205bd8;color:#fff;border-color:#205bd8}
 </style>
 </head>
 <body>
 <header>
-  <h1>📚 英文題庫練習網</h1>
-  <p>國中英語題本：依冊別／課別／主題練習</p>
-  <div class="links"><a href="https://anitatsai13.github.io/english-grammar-site/">📘 英文文法學習網</a><a href="https://anitatsai13.github.io/english-vocab-site/">🔤 英文單字學習網</a></div>
+  <div class="hinner">
+    <div class="hbrand">
+      <h1>📚 英文題庫練習網</h1>
+      <p>國中英語題本：依冊別／課別／主題練習</p>
+    </div>
+    <div class="links"><a href="https://anitatsai13.github.io/english-grammar-site/">📘 英文文法學習網</a><a href="https://anitatsai13.github.io/english-vocab-site/">🔤 英文單字學習網</a></div>
+  </div>
 </header>
 <div class="wrap">
   <div class="tabs">
@@ -342,7 +355,7 @@ function qRender(){
     st.need=1;
     h+=fillHTML(q);
   }
-  h+='<div class="fb" id="fb"></div><div class="nav"><button class="btn ghost" id="quitBtn">結束</button><button class="btn primary" id="nextBtn" style="display:none">下一題 ▶</button></div></div>';
+  h+='<div class="nav"><button class="btn ghost" id="quitBtn">結束</button><button class="btn primary" id="nextBtn" style="display:none">下一題 ▶</button></div><div class="fb" id="fb"></div></div>';
   $('qbox').innerHTML=h;
   $('quitBtn').onclick=()=>qEnd(false);
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>qPick(b.dataset.g,+b.dataset.i));
@@ -587,6 +600,11 @@ fetch('data/qb.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return
   renderFilter();
   if(CLOUD&&loggedIn())syncDown().then(()=>{if(!QZ)renderFilter();});
 }).catch(e=>{$('loading').textContent='題庫載入失敗：'+e.message+'（請重新整理）';});
+const backTop=document.createElement("button");
+backTop.id="backTop";backTop.className="backtop";backTop.title="回到頂部";backTop.textContent="↑";
+backTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+document.body.appendChild(backTop);
+addEventListener("scroll",()=>backTop.classList.toggle("show",scrollY>320),{passive:true});
 </script>
 </body>
 </html>
