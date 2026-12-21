@@ -1,7 +1,7 @@
 // 頁面與題庫資料（index.html、data/qb.json）走 network-first：有網路就拿新版，離線才用快取。
 // 圖片等靜態檔 cache-first。改版時把 CACHE 版本號 +1。
-const CACHE = "qbank-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./data/qb.json"];
+const CACHE = "qbank-v2";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./site-ai.js", "./data/qb.json"];
 
 function isFresh(req, url) {
   return req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname) || /\/data\/qb\.json$/.test(url.pathname);

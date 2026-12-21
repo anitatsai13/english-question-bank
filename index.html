@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
+<script src="site-ai.js"></script>
 <title>英文題庫練習網</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,25 +17,31 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="英文題庫">
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<style id="site-theme">
+:root{--Tb111a2b:#111a2b;--Tb162032:#162032;--Tb162640:#162640;--Tb1e293b:#1e293b;--Tb233148:#233148;--Tb334155:#334155;--Tbrgba_22_38_64_p92_:rgba(22,38,64,.92);--Tf4ade80:#4ade80;--Tf86efac:#86efac;--Tf93c5fd:#93c5fd;--Tf94a3b8:#94a3b8;--Tfe2e8f0:#e2e8f0;--Tff1f5f9:#f1f5f9;--Tff3db70:#f3db70;--Tff472b6:#f472b6;--Tff87171:#f87171;--Tffb923c:#fb923c;--Tffca5a5:#fca5a5;--Tl2b3d5c:#2b3d5c;--Tl334155:#334155;--Tl3b5580:#3b5580;--Tsrgba_0_0_0_p25_:rgba(0,0,0,.25);--Tsrgba_0_0_0_p35_:rgba(0,0,0,.35);--Tsrgba_10_18_34_p32_:rgba(10,18,34,.32);}
+:root:has(meta[name="color-scheme"][content="light"]){color-scheme:light;--Tb111a2b:#f4f7fb;--Tb162032:#f8fafc;--Tb162640:#e8f0fe;--Tb1e293b:#ffffff;--Tb233148:#f1f5f9;--Tb334155:#e2e8f0;--Tbrgba_22_38_64_p92_:rgba(255,255,255,.92);--Tf4ade80:#15803d;--Tf86efac:#15803d;--Tf93c5fd:#1d4ed8;--Tf94a3b8:#64748b;--Tfe2e8f0:#334155;--Tff1f5f9:#1e293b;--Tff3db70:#a16207;--Tff472b6:#db2777;--Tff87171:#dc2626;--Tffb923c:#c2410c;--Tffca5a5:#b91c1c;--Tl2b3d5c:#dbe3ef;--Tl334155:#e2e8f0;--Tl3b5580:#c7d4e8;--Tsrgba_0_0_0_p25_:rgba(15,23,42,0.075);--Tsrgba_0_0_0_p35_:rgba(15,23,42,0.105);--Tsrgba_10_18_34_p32_:rgba(15,23,42,0.096);}
+@media (prefers-color-scheme: light){:root:has(meta[name="color-scheme"][content="light dark"]){color-scheme:light;--Tb111a2b:#f4f7fb;--Tb162032:#f8fafc;--Tb162640:#e8f0fe;--Tb1e293b:#ffffff;--Tb233148:#f1f5f9;--Tb334155:#e2e8f0;--Tbrgba_22_38_64_p92_:rgba(255,255,255,.92);--Tf4ade80:#15803d;--Tf86efac:#15803d;--Tf93c5fd:#1d4ed8;--Tf94a3b8:#64748b;--Tfe2e8f0:#334155;--Tff1f5f9:#1e293b;--Tff3db70:#a16207;--Tff472b6:#db2777;--Tff87171:#dc2626;--Tffb923c:#c2410c;--Tffca5a5:#b91c1c;--Tl2b3d5c:#dbe3ef;--Tl334155:#e2e8f0;--Tl3b5580:#c7d4e8;--Tsrgba_0_0_0_p25_:rgba(15,23,42,0.075);--Tsrgba_0_0_0_p35_:rgba(15,23,42,0.105);--Tsrgba_10_18_34_p32_:rgba(15,23,42,0.096);}}
+
+</style>
 <style>
   :root{
     color-scheme:dark;
-    --bg:#111a2b; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8;
-    --brand:#205bd8; --brand-d:#93c5fd; --brand-l:#162640;
-    --warn:#f3db70; --warn-bg:rgba(243,219,112,.14); --tip-bg:rgba(215,236,223,.10); --tip-bd:#86efac;
-    --ok:#4ade80; --bad:#f87171; --line:#334155; --shadow:0 14px 28px rgba(10,18,34,.32);
+    --bg:var(--Tb111a2b); --card:var(--Tb1e293b); --ink:var(--Tff1f5f9); --muted:var(--Tf94a3b8);
+    --brand:#205bd8; --brand-d:var(--Tf93c5fd); --brand-l:var(--Tb162640);
+    --warn:var(--Tff3db70); --warn-bg:rgba(243,219,112,.14); --tip-bg:rgba(215,236,223,.10); --tip-bd:#86efac;
+    --ok:var(--Tf4ade80); --bad:var(--Tff87171); --line:var(--Tb334155); --shadow:0 14px 28px var(--Tsrgba_10_18_34_p32_);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;font-family:"Plus Jakarta Sans","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
     background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55;letter-spacing:-.01em}
-  header{position:sticky;top:0;z-index:40;background:rgba(22,38,64,.92);backdrop-filter:blur(10px);color:var(--ink);padding:10px 16px;border-bottom:1px solid #2b3d5c}
+  header{position:sticky;top:0;z-index:40;background:var(--Tbrgba_22_38_64_p92_);backdrop-filter:blur(10px);color:var(--ink);padding:10px 16px;border-bottom:1px solid var(--Tl2b3d5c)}
   .hinner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .hbrand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.25rem;letter-spacing:-.02em;font-weight:700}
   header p{margin:0;color:var(--muted);font-size:.82rem;font-weight:500}
   .links{display:flex;gap:8px;flex-wrap:wrap;margin:0}
-  .links a{color:#e2e8f0;text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid #3b5580;border-radius:10px;padding:5px 12px;background:#1e293b;transition:.15s}
+  .links a{color:var(--Tfe2e8f0);text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid var(--Tl3b5580);border-radius:10px;padding:5px 12px;background:var(--Tb1e293b);transition:.15s}
   .links a:hover{background:#205bd8;color:#ffffff;border-color:#205bd8}
   .wrap{max-width:1040px;margin:0 auto;padding:14px 16px 56px}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
@@ -134,22 +141,22 @@
     .tabs{gap:6px}.tab{font-size:.9rem;padding:10px 4px}
     .flab{flex-basis:40px;font-size:.82rem}
   }
-  .qcfg,.qcard,.card{background:#1e293b;border:1px solid #334155;border-top:4px solid #205bd8;border-radius:18px;box-shadow:var(--shadow)}
-  .tabs{background:#162640;padding:5px;border-radius:14px;border:1px solid #2b3d5c}
-  .tab{background:transparent;color:#94a3b8;border:none;border-radius:10px;font-weight:600}
-  .chip,.opt,.fin-in,.pgtop button,.btn.ghost{background:#1e293b;color:var(--ink);border:1px solid #334155;border-radius:10px;font-weight:500}
-  .opt{background:#162032;transition:transform .12s cubic-bezier(.22,1,.36,1),border-color .15s,background-color .15s}
-  .opt:not(:disabled):hover{background:#233148;border-color:#60a5fa}
+  .qcfg,.qcard,.card{background:var(--Tb1e293b);border:1px solid var(--Tl334155);border-top:4px solid #205bd8;border-radius:18px;box-shadow:var(--shadow)}
+  .tabs{background:var(--Tb162640);padding:5px;border-radius:14px;border:1px solid var(--Tl2b3d5c)}
+  .tab{background:transparent;color:var(--Tf94a3b8);border:none;border-radius:10px;font-weight:600}
+  .chip,.opt,.fin-in,.pgtop button,.btn.ghost{background:var(--Tb1e293b);color:var(--ink);border:1px solid var(--Tl334155);border-radius:10px;font-weight:500}
+  .opt{background:var(--Tb162032);transition:transform .12s cubic-bezier(.22,1,.36,1),border-color .15s,background-color .15s}
+  .opt:not(:disabled):hover{background:var(--Tb233148);border-color:#60a5fa}
   .opt:not(:disabled):active{transform:scale(.985)}
   .tab.active,.chip.active,.btn.primary{background:#205bd8;color:#ffffff;border-color:#205bd8;font-weight:600;box-shadow:0 6px 16px rgba(32,91,216,.3)}
   .btn.primary,.tag{border-radius:999px}
-  .tag{background:rgba(96,165,250,.15);color:#93c5fd;border:1px solid rgba(96,165,250,.28);font-weight:700}
-  .tag.exam{background:rgba(251,146,60,.18);color:#fb923c;border-color:rgba(251,146,60,.35)}
-  .bl{border-bottom:2px solid #f472b6;color:#f472b6}
-  .passage{background:#162032;color:var(--ink);border:1px solid #334155;border-radius:14px}
-  .opt.right,.fin-in.ok,.fb.ok{background:rgba(74,222,128,.14);border-color:#4ade80;color:#86efac}
-  .opt.wrong,.fin-in.no,.fb.no{background:rgba(248,113,113,.14);border-color:#f87171;color:#fca5a5}
-  .backtop{position:fixed;right:18px;bottom:22px;z-index:50;width:42px;height:42px;border-radius:999px;border:1px solid #3b5580;background:rgba(22,38,64,.92);color:#93c5fd;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;transition:.15s}
+  .tag{background:rgba(96,165,250,.15);color:var(--Tf93c5fd);border:1px solid rgba(96,165,250,.28);font-weight:700}
+  .tag.exam{background:rgba(251,146,60,.18);color:var(--Tffb923c);border-color:rgba(251,146,60,.35)}
+  .bl{border-bottom:2px solid #f472b6;color:var(--Tff472b6)}
+  .passage{background:var(--Tb162032);color:var(--ink);border:1px solid var(--Tl334155);border-radius:14px}
+  .opt.right,.fin-in.ok,.fb.ok{background:rgba(74,222,128,.14);border-color:#4ade80;color:var(--Tf86efac)}
+  .opt.wrong,.fin-in.no,.fb.no{background:rgba(248,113,113,.14);border-color:#f87171;color:var(--Tffca5a5)}
+  .backtop{position:fixed;right:18px;bottom:22px;z-index:50;width:42px;height:42px;border-radius:999px;border:1px solid var(--Tl3b5580);background:var(--Tbrgba_22_38_64_p92_);color:var(--Tf93c5fd);font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px var(--Tsrgba_0_0_0_p35_);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;transition:.15s}
   .backtop.show{display:flex}
   .backtop:hover{background:#205bd8;color:#fff;border-color:#205bd8}
 </style>
@@ -188,6 +195,7 @@
 <footer>英文題庫練習網 · 國中英語第 1～6 冊題本＋歷屆會考 · 寫作題（翻譯、重組、依提示作答）未收錄</footer>
 <script>
 "use strict";
+SiteAI.init({subject:"英文",mount:".hinner"});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 /* 題本解析時把 Word 的畫底線標成 U+E011（起）／U+E012（訖） */
@@ -423,10 +431,25 @@ function qDone(corrTxt){
   if(q.k==='f'&&!ok)h='❌ 答錯了<div class="ex">'+esc(corrTxt)+'</div>';
   if(q.e)h+='<div class="ex">💡 '+uesc(q.e)+'</div>';
   fb.innerHTML=h;
+  fb.appendChild(SiteAI.askButton(()=>aiCtx(q,st)));
   const nb=$('nextBtn');nb.style.display='inline-block';
   nb.textContent=QZ.i+1>=QZ.list.length?'看成績 🏁':'下一題 ▶';
   nb.onclick=()=>{QZ.i++;QZ.i>=QZ.list.length?qEnd(true):qRender();};
   if(q.k!=='g')nb.focus({preventScroll:true});
+}
+/* 🤖 問 AI 家教：把這題整理成文字給 AI（\uE011…\uE012 是畫底線的字） */
+function aiCtx(q,st){
+  const P=x=>String(x==null?'':x).replace(/\uE011/g,'【').replace(/\uE012/g,'】'),L='ABCDE';
+  const op=(o,oi)=>o.map((x,i)=>'('+L[i]+') '+P(x)+(oi&&oi[i]?' [選項圖]':''));
+  const im=[].concat(q.im||[],q.oi||[]);(q.u||[]).forEach(s=>im.push(...(s.oi||[])));
+  const c={q:(q.p?P(q.p)+'\n':'')+P(q.q),exp:P(q.e||''),imgs:im.filter(Boolean).map(f=>new URL(f,location.href).href),
+    note:'【】括起來的是題目畫底線的部分；'+BNAME[q.b]+' '+LNAME(q.l)+'；題型：'+q.t+(q.s&&q.s!==q.t?'｜'+q.s:'')};
+  if(q.k==='c'){c.opts=op(q.o,q.oi);c.ans='('+L[q.a]+')';if(st.subs.c!=null)c.mine='('+L[st.subs.c]+')';}
+  else if(q.k==='g'){c.q=(q.p?P(q.p)+'\n':'')+q.u.map(s=>s.n+'. '+P(s.q)+'\n'+op(s.o,s.oi).join('\n')).join('\n');
+    c.ans=q.u.map(s=>s.n+'.'+L[s.a]).join(' ');c.mine=q.u.map(s=>st.subs['s'+s.n]!=null?s.n+'.'+L[st.subs['s'+s.n]]:'').join(' ').trim();}
+  else{c.ans=q.a.map((a,i)=>(q.an&&q.an[i]&&q.a.length>1?'('+q.an[i]+') ':'')+a.join(' / ')).join('；');
+    c.mine=[...document.querySelectorAll('.fin-in')].map(x=>x.value.trim()||'（空白）').join('；');c.note+='；這是填空題';}
+  return c;
 }
 function qEnd(done){
   const pct=QZ.tot?Math.round(QZ.pts/QZ.tot*100):0;
@@ -509,7 +532,7 @@ function wHit(id,n){
 }
 function wToast(s){let d=$('wToast');
   if(!d){d=document.createElement('div');d.id='wToast';
-    d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(34,34,34,.92);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:9999;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .3s';
+    d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(34,34,34,.92);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:9999;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 4px 14px var(--Tsrgba_0_0_0_p25_);transition:opacity .3s';
     document.body.appendChild(d);}
   d.textContent=s;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity='0';},2200);}
 /* 錯題 → 重測清單：同一題只出一次；題組只出錯過的小題 */
