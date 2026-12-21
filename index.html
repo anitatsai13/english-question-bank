@@ -123,6 +123,16 @@
   /* 學習進度 */
   .pgh{margin:18px 0 8px;font-size:1.1rem;font-weight:900;color:var(--brand-d);border-left:5px solid var(--brand);padding:5px 12px;background:var(--brand-l);border-radius:0 8px 8px 0}
   .pglist{display:flex;flex-direction:column;gap:8px}
+  .pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+  .pgcard{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:7px;font:inherit;color:var(--ink);box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+  .pgcard:hover{transform:translateY(-1px);border-color:var(--brand)}
+  .pgcard.hasbad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+  .pgct{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .pgct b{font-size:1.05rem;color:var(--brand-d)}
+  .pgcard .pgbar{display:flex;width:auto;height:9px}
+  .pgbar i.bad{background:var(--bad)}
+  .pgcnt{display:flex;gap:12px;font-size:.88rem;font-weight:800}
+  .pgcard .pgtp{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin:0;font-size:.74rem}
   .pgrow{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:9px 12px}
   .pgtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.88rem;font-weight:700}
   .pgl{font-size:1rem;color:var(--brand-d);min-width:5.5em}
@@ -601,14 +611,17 @@ function renderProgress(){
     o.n++;if(r&&r[0]){o.done++;if(s.tier===2)o.ok++;else o.bad++;}
     const t=o.tp[q.t]||(o.tp[q.t]={n:0,done:0});t.n++;if(r&&r[0])t.done++;});
   Object.values(per).forEach(o=>{all.n+=o.n;all.done+=o.done;all.ok+=o.ok;all.bad+=o.bad;});
-  h+='<p class="stat">全部 '+all.n+' 題，做過 '+all.done+' 題（'+(all.n?Math.round(all.done/all.n*100):0)+'%），目前答對 '+all.ok+' 題、還沒訂正 '+all.bad+' 題</p>';
+  h+='<p class="stat">全部 '+all.n+' 題，做過 '+all.done+' 題（'+(all.n?Math.round(all.done/all.n*100):0)+'%），目前答對 '+all.ok+' 題、還沒訂正 '+all.bad+' 題</p><p class="stat">✅ 答對　❌ 待訂正　⬜ 還沒做｜點一下卡片就直接練那一課</p>';
   BOOKS.forEach(([b,name])=>{
     const ls=Object.values(per).filter(o=>o.b===b).sort((x,y)=>LORD(x.l)-LORD(y.l));if(!ls.length)return;
-    h+='<div class="pgh">'+name+'</div><div class="pglist">';
-    ls.forEach(o=>{const pct=Math.round(o.done/o.n*100);
-      h+='<div class="pgrow"><div class="pgtop"><b class="pgl">'+esc(LNAME(o.l))+'</b><span class="pgbar"><i style="width:'+pct+'%"></i></span><span class="pgn">'+o.done+' / '+o.n+'</span>'
-        +'<span class="pgok">答對 '+o.ok+'</span><span class="pgbad'+(o.bad?'':' none')+'">待訂正 '+o.bad+'</span><button data-pg="'+esc(b+'|'+o.l)+'">練習</button></div>'
-        +'<div class="pgtp">'+TOPICS.filter(t=>o.tp[t[0]]).map(t=>t[1]+' '+t[0]+' '+o.tp[t[0]].done+'/'+o.tp[t[0]].n).join('　')+'</div></div>';});
+    h+='<div class="pgh">'+name+'</div><div class="pgcards">';
+    /* 方塊式（比照自然科學習網，2026-12-21）：一課一張卡，綠＝答對、紅＝待訂正、灰＝還沒做；點卡片直接練這一課 */
+    ls.forEach(o=>{const w=x=>(o.n?x/o.n*100:0).toFixed(1)+'%',todo=o.n-o.done;
+      h+='<button type="button" class="pgcard'+(o.bad?' hasbad':'')+'" data-pg="'+esc(b+'|'+o.l)+'" title="點一下練這一課">'
+        +'<div class="pgct"><b>'+esc(LNAME(o.l))+'</b><span class="pgn">'+o.done+' / '+o.n+'</span></div>'
+        +'<span class="pgbar"><i style="width:'+w(o.ok)+'"></i><i class="bad" style="width:'+w(o.bad)+'"></i></span>'
+        +'<div class="pgcnt"><span title="答對">✅ '+o.ok+'</span><span title="待訂正" class="'+(o.bad?'pgbad':'pgbad none')+'">❌ '+o.bad+'</span><span title="還沒做">⬜ '+todo+'</span></div>'
+        +'<div class="pgtp">'+TOPICS.filter(t=>o.tp[t[0]]).map(t=>'<span>'+t[1]+' '+t[0]+' '+o.tp[t[0]].done+'/'+o.tp[t[0]].n+'</span>').join('')+'</div></button>';});
     h+='</div>';
   });
   $('pgbox').innerHTML=h;
