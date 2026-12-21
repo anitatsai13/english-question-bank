@@ -91,7 +91,7 @@
   .opt.wrong{border-color:var(--bad);background:#fdefed}
   .opt:disabled{cursor:default;opacity:.95}
   .fin-in{font:inherit;font-size:1rem;padding:5px 8px;border:2px solid var(--brand);border-radius:8px;width:8.5em;max-width:100%;margin:2px 3px;background:#fff;color:var(--ink)}
-  .fin-in.ok{border-color:var(--ok);background:#ebf9f1}.fin-in.no{border-color:var(--bad);background:#fdefed}
+  .fin-in.grp{width:10em}.fin-in.ok{border-color:var(--ok);background:#ebf9f1}.fin-in.no{border-color:var(--bad);background:#fdefed}
   .blist{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
   .blist label{font-weight:800;color:var(--brand-d);font-size:.9rem}
   .hint{font-size:.8rem;color:var(--muted);margin:6px 0}
@@ -326,6 +326,40 @@ function qTagTxt(q){const s=qTier(q,QZ.P);return !s.n?'🆕 沒做過':(s.tier==
 
 /* ===== 作答判斷（填充／文意字彙）：不分大小寫、全半形、’ 與 ' 相同；答案寫 A / B 的任一個都算對；╳ 表示不填 ===== */
 function norm(s){return String(s||'').normalize('NFKC').replace(/[’‘`´′]/g,"'").replace(/[“”]/g,'"').toLowerCase().replace(/\s+/g,' ').trim().replace(/[.!?,;:]+$/,'').trim();}
+/* 一格多字（2026-12-21）：題本有些空格要填好幾個字（「＿＿＿ is ＿＿＿ sister?」答 How old / your / one year old），
+   答案卻是一字一筆。改成直接在句子的空格裡作答，一格可以打好幾個字，依答案順序比對（照題號分段）。 */
+function grpText(q){
+  let t=String(q.q);const M=q.a.length,cnt=s=>(s.match(/＿{2,}/g)||[]).length;
+  if(cnt(t)>M){ // 「＿＿＿＿＿＿1.＿＿＿＿＿＿」是一格；字庫列「brush ＿＿＿ enjoy ＿＿＿」的底線只是分隔
+    t=t.replace(/＿{2,}\s*(\d+)\.\s*＿{2,}/g,'($1)＿＿＿');
+    if(/\(\d+\)＿/.test(t))t=t.split('\n').map(l=>/\(\d+\)＿/.test(l)?l:l.replace(/\s*＿{2,}\s*/g,' ／ ')).join('\n');
+  }
+  const n=cnt(t);return n>=1&&n<=M?t:null;
+}
+function grpLines(q,t){ // 每一格屬於第幾題（行首「1.」），沒有題號就 0
+  const no=[];let cur=0;t.split('\n').forEach(l=>{const m=l.match(/^\s*(\d+)[.、]/);if(m)cur=+m[1];(l.match(/＿{2,}/g)||[]).forEach(()=>no.push(cur));});return no;
+}
+const grpN=x=>norm(x).replace(/[,.!?;:"]/g," ").replace(/\s+/g," ").trim(); // 格子內的逗號、句點不計
+function grpSeg(v,a,j,k){ // v 是否剛好等於 a[j..k) 依序接起來
+  if(j===k)return v==='';
+  return a[j].some(alt=>{
+    if(/^[╳×xX]$/.test(alt.trim()))return grpSeg(v,a,j+1,k);
+    const t=grpN(alt);if(!t)return grpSeg(v,a,j+1,k);
+    if(j+1===k)return v===t||v.replace(/ /g,'')===t.replace(/ /g,'');
+    return v.startsWith(t+' ')&&grpSeg(v.slice(t.length+1),a,j+1,k);
+  });
+}
+function grpBest(q,vals,no){ // 找最多格答對的分法；回傳每格對應 [j,k) 與對錯
+  const a=q.a,N=vals.length,M=a.length,an=q.an||[];
+  const useNo=no.every(x=>x>0)&&an.some(Boolean);
+  const ok=(i,j,k)=>!useNo||a.slice(j,k).every((_,d)=>an[j+d]===no[i]);
+  const g=[...Array(N+1)].map(()=>Array(M+1).fill(-1)),from=[...Array(N+1)].map(()=>Array(M+1).fill(0));g[0][0]=0;
+  for(let i=0;i<N;i++)for(let j=0;j<=M;j++){if(g[i][j]<0)continue;
+    for(let k=j+1;k<=M-(N-1-i);k++){if(!ok(i,j,k))continue;const s=g[i][j]+(grpSeg(grpN(vals[i]),a,j,k)?1:0);if(s>g[i+1][k]){g[i+1][k]=s;from[i+1][k]=j;}}}
+  if(g[N][M]<0)return null;
+  const seg=[];let k=M;for(let i=N;i>0;i--){const j=from[i][k];seg.unshift([j,k]);k=j;}
+  return seg.map(([j,k],i)=>({j,k,ok:grpSeg(grpN(vals[i]),a,j,k),ans:a.slice(j,k).map(x=>x[0]).join(' ')}));
+}
 function blankOK(input,alts){
   const v=norm(input);
   return alts.some(a=>{if(/^[╳×xX]$/.test(a.trim()))return v===''||/^[╳×x\-\/]$/.test(v);const t=norm(a);return v===t||v.replace(/ /g,'')===t.replace(/ /g,'');});
@@ -396,6 +430,9 @@ function fillHTML(q){
     h+='<div class="stem">'+txt(q.q)+'</div>'+imgs(q.im)+'<div class="blist"><label>答：<input class="fin-in" data-k="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>';
   }else if(q.m==='i'){
     h+='<div class="stem">'+String(q.q).split('\n').map(l=>'<p>'+uesc(l).replace(/＿{2,}/g,()=>'<input class="fin-in" data-k="'+(k++)+'" autocomplete="off" autocapitalize="off" spellcheck="false">')+'</p>').join('')+'</div>'+imgs(q.im);
+  }else if(q.m==='b'&&grpText(q)){
+    h+='<div class="stem">'+grpText(q).split('\n').map(l=>'<p>'+uesc(l).replace(/＿{2,}/g,()=>'<input class="fin-in grp" data-k="'+(k++)+'" autocomplete="off" autocapitalize="off" spellcheck="false">')+'</p>').join('')+'</div>'+imgs(q.im);
+    h+='<div class="hint">⚠️ 這題有些空格要填<b>好幾個字</b>（例如 How old），答案共 '+q.a.length+' 個字，照句子順序填進空格裡。</div>';
   }else{
     h+='<div class="stem">'+txt(q.q)+'</div>'+imgs(q.im)+'<div class="blist">';
     const per={};q.an.forEach(n=>per[n]=(per[n]||0)+1);const seen={};
@@ -424,7 +461,14 @@ function qPick(g,i){
 function qFill(){
   const it=QZ.list[QZ.i],q=it.q,st=it.st;if(st.done)return;
   const ins=[...document.querySelectorAll('.fin-in')];
-  let all=true;const corr=q.a.map(a=>a[0]).join('; ');
+  let all=true;let corr=q.a.map(a=>a[0]).join('; ');
+  if(ins.length&&ins[0].classList.contains('grp')){
+    const seg=grpBest(q,ins.map(x=>x.value),grpLines(q,grpText(q)));
+    if(seg){ins.forEach((x,i)=>{x.readOnly=true;x.classList.add(seg[i].ok?'ok':'no');if(!seg[i].ok){all=false;x.title='正解：'+seg[i].ans;}});
+      corr=seg.map(x=>x.ans).join(' ／ ');
+      $('fillBtn').style.display='none';QZ.tot++;if(all){QZ.pts++;st.good=1;wHit(q.id,0);}else logMistake(q,0,corr);st.subs.f=1;
+      qDone(all?'':'正解（依空格順序）：'+corr);return;}
+  }
   ins.forEach(x=>{const k=+x.dataset.k,ok=blankOK(x.value,q.a[k]);x.readOnly=true;x.classList.add(ok?'ok':'no');if(!ok){all=false;x.title='正解：'+q.a[k].join(' / ');}});
   $('fillBtn').style.display='none';
   QZ.tot++;if(all){QZ.pts++;st.good=1;wHit(q.id,0);}else logMistake(q,0,corr);
