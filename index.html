@@ -170,6 +170,41 @@
   .backtop{position:fixed;right:18px;bottom:22px;z-index:50;width:42px;height:42px;border-radius:999px;border:1px solid var(--Tl3b5580);background:var(--Tbrgba_22_38_64_p92_);color:var(--Tf93c5fd);font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px var(--Tsrgba_0_0_0_p35_);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;transition:.15s}
   .backtop.show{display:flex}
   .backtop:hover{background:#205bd8;color:#fff;border-color:#205bd8}
+  /* AI 查單字側邊欄 */
+  .wd-box{--wd-bg:#1e293b;--wd-soft:#162032;--wd-ink:#f1f5f9;--wd-muted:#94a3b8;--wd-line:#334155;--wd-brand:#60a5fa;
+    position:fixed;right:16px;top:92px;width:268px;max-height:calc(100vh - 156px);z-index:55;
+    background:var(--wd-bg);color:var(--wd-ink);border:1px solid var(--wd-line);border-top:3px solid #205bd8;
+    border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-size:.88rem}
+  :root:has(meta[name="color-scheme"][content="light"]) .wd-box{--wd-bg:#fff;--wd-soft:#f8fafc;--wd-ink:#1e293b;--wd-muted:#64748b;--wd-line:#e2e8f0;--wd-brand:#205bd8}
+  @media (prefers-color-scheme: light){:root:has(meta[name="color-scheme"][content="light dark"]) .wd-box{--wd-bg:#fff;--wd-soft:#f8fafc;--wd-ink:#1e293b;--wd-muted:#64748b;--wd-line:#e2e8f0;--wd-brand:#205bd8}}
+  .wd-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--wd-line);font-weight:800;font-size:.92rem}
+  .wd-min{background:transparent;border:1px solid var(--wd-line);color:var(--wd-muted);border-radius:8px;width:26px;height:26px;cursor:pointer;font-weight:800;line-height:1}
+  .wd-min:hover{border-color:var(--wd-brand);color:var(--wd-ink)}
+  .wd-form{display:flex;gap:6px;padding:10px 12px 6px}
+  .wd-form input{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid var(--wd-line);background:var(--wd-soft);color:var(--wd-ink);font:inherit;font-size:.86rem}
+  .wd-form button{padding:7px 11px;border-radius:10px;border:none;background:#205bd8;color:#fff;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .wd-form button:disabled{opacity:.6;cursor:wait}
+  .wd-hint{padding:0 12px 8px;font-size:.75rem;color:var(--wd-muted)}
+  .wd-hist{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 8px}
+  .wd-chip{font:inherit;font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--wd-line);background:var(--wd-soft);color:var(--wd-ink);cursor:pointer}
+  .wd-chip:hover{border-color:var(--wd-brand)}
+  .wd-res{padding:8px 12px 12px;overflow-y:auto;border-top:1px solid var(--wd-line);line-height:1.65;display:none}
+  .wd-res.show{display:block}
+  .wd-word-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .wd-word{font-size:1.05rem;font-weight:900;color:var(--wd-brand)}
+  .wd-spk{background:var(--wd-soft);border:1px solid var(--wd-line);color:var(--wd-ink);border-radius:8px;padding:2px 8px;font-size:.78rem;font-weight:700;cursor:pointer}
+  .wd-body p{margin:0 0 6px}.wd-body p:last-child{margin:0}
+  .wd-fab{position:fixed;right:18px;bottom:74px;z-index:55;padding:9px 14px;border-radius:999px;border:1px solid #3b5580;background:#1e293b;color:#e2e8f0;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3);display:none}
+  .wd-fab:hover{border-color:#60a5fa}
+  :root:has(meta[name="color-scheme"][content="light"]) .wd-fab{background:#fff;color:#1e293b;border-color:#c7d4e8}
+  @media (prefers-color-scheme: light){:root:has(meta[name="color-scheme"][content="light dark"]) .wd-fab{background:#fff;color:#1e293b;border-color:#c7d4e8}}
+  .wd-box.collapsed{display:none}
+  .wd-box.collapsed + .wd-fab{display:inline-flex;align-items:center;gap:5px}
+  @media (max-width:1379px){
+    .wd-box{top:auto;bottom:124px;width:min(310px,calc(100vw - 32px));max-height:65vh}
+    .wd-box:not(.open-sm){display:none}
+    .wd-box:not(.open-sm) + .wd-fab{display:inline-flex;align-items:center;gap:5px}
+  }
 </style>
 </head>
 <body>
@@ -686,6 +721,135 @@ backTop.id="backTop";backTop.className="backtop";backTop.title="回到頂部";ba
 backTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 document.body.appendChild(backTop);
 addEventListener("scroll",()=>backTop.classList.toggle("show",scrollY>320),{passive:true});
+
+/* ===== 查單字側邊欄（單字APP優先，查不到再用 AI） ===== */
+(function(){
+  const box=document.createElement("aside");
+  box.className="wd-box";
+  box.id="wdBox";
+  box.innerHTML=`
+    <div class="wd-head"><span>📖 查單字（單字庫＋AI）</span><button type="button" class="wd-min" id="wdMin" title="收合">−</button></div>
+    <form class="wd-form" id="wdForm">
+      <input id="wdIn" type="text" placeholder="輸入或反白英文單字…" autocomplete="off" spellcheck="false">
+      <button type="submit" id="wdGo">查詢</button>
+    </form>
+    <div class="wd-hint">💡 題目中反白或雙擊單字即可帶入</div>
+    <div class="wd-hist" id="wdHist"></div>
+    <div class="wd-res" id="wdRes"></div>
+  `;
+  const fab=document.createElement("button");
+  fab.type="button";fab.className="wd-fab";fab.id="wdFab";fab.textContent="📖 查單字";
+  document.body.appendChild(box);document.body.appendChild(fab);
+
+  const inp=$("wdIn"),btn=$("wdGo"),res=$("wdRes"),histEl=$("wdHist");
+  const cache=new Map(),history=[];
+  let dictData=null,dictPromise=null;
+  function loadDict(){
+    if(dictData)return Promise.resolve(dictData);
+    if(!dictPromise)dictPromise=fetch("dict.json").then(r=>r.ok?r.json():null).then(j=>{dictData=j;return j;}).catch(()=>null);
+    return dictPromise;
+  }
+  function findInDict(raw){
+    if(!dictData||!dictData.d)return null;
+    const d=dictData.d,f=dictData.f||{},w=raw.toLowerCase().trim();
+    const tryKeys=[w];
+    if(f[w])tryKeys.push(f[w]);
+    if(w.endsWith("ies")&&w.length>4)tryKeys.push(w.slice(0,-3)+"y");
+    if(w.endsWith("es")&&w.length>3)tryKeys.push(w.slice(0,-2));
+    if(w.endsWith("s")&&w.length>2)tryKeys.push(w.slice(0,-1));
+    if(w.endsWith("ed")&&w.length>3){tryKeys.push(w.slice(0,-2),w.slice(0,-1));}
+    if(w.endsWith("ing")&&w.length>4){tryKeys.push(w.slice(0,-3),w.slice(0,-3)+"e");}
+    for(const k of tryKeys){
+      if(d[k])return{base:k,entries:d[k]};
+    }
+    return null;
+  }
+  function openBox(){box.classList.remove("collapsed");box.classList.add("open-sm");}
+  $("wdMin").onclick=()=>{box.classList.add("collapsed");box.classList.remove("open-sm");};
+  fab.onclick=()=>{openBox();inp.focus();};
+
+  function renderHist(){
+    histEl.innerHTML=history.map(w=>`<button type="button" class="wd-chip" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+    histEl.querySelectorAll(".wd-chip").forEach(c=>c.onclick=()=>{inp.value=c.dataset.w;lookup(c.dataset.w);});
+  }
+  function fmtWd(t){
+    return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join("");
+  }
+  function showWord(word,html,badge){
+    res.classList.add("show");
+    const bHtml=badge?`<span class="wd-chip" style="cursor:default;border-color:var(--wd-brand);color:var(--wd-brand)">${esc(badge)}</span>`:"";
+    res.innerHTML=`<div class="wd-word-row"><span class="wd-word">${esc(word)}</span><div style="display:flex;gap:4px;align-items:center">${bHtml}<button type="button" class="wd-spk" id="wdSpk">🔊</button></div></div><div class="wd-body">${html}</div>`;
+    const spk=$("wdSpk");
+    if(spk)spk.onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="en-US";speechSynthesis.speak(u);}catch(_){}};
+  }
+  async function lookupAI(word){
+    const key=(localStorage.getItem("shuati_gemini_api_key")||"").trim();
+    if(!key){
+      showWord(word,'<p>單字庫查無此字，且尚未設定 Gemini 金鑰。</p><p><button type="button" class="wd-chip" id="wdKeyBtn">⚙️ 點此設定 AI 金鑰</button></p>');
+      const kb=$("wdKeyBtn");if(kb&&window.SiteAI)kb.onclick=()=>SiteAI.openSettings();
+      return;
+    }
+    btn.disabled=true;btn.textContent="AI查詢";
+    showWord(word,'<p style="opacity:.7">單字庫未收錄，改用 AI 查詢…</p>',"🤖 AI 查詢");
+    const qEl=document.querySelector(".qcard .qtxt, .qcard .q");
+    const ctx=qEl?qEl.textContent.trim().slice(0,220):"";
+    const prompt=`你是臺灣國中英文老師。請用繁體中文簡潔說明英文單字或片語「${word}」：`+(ctx?`\n（目前題目例句參考：${ctx}）`:"")+
+      `\n請按以下三點條列回答（每點 1 句話，總字數 120 字內）：\n1. **詞性與中文意思**：\n2. **在這題的意思／重點用法**：\n3. **國中例句與翻譯**：`;
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}]})
+      });
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error&&j.error.message||("HTTP "+r.status));
+      const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts.map(p=>p.text||"").join("")||"查無結果";
+      const html=fmtWd(txt);
+      cache.set("ai:"+word,html);
+      if(!history.includes(word)){history.unshift(word);if(history.length>6)history.pop();renderHist();}
+      showWord(word,html,"🤖 AI 查詢");
+    }catch(err){
+      showWord(word,`<p style="color:#f87171">查詢失敗：${esc(err.message)}</p>`);
+    }finally{
+      btn.disabled=false;btn.textContent="查詢";
+    }
+  }
+  async function lookup(raw){
+    const word=(raw||"").trim();
+    if(!word)return;
+    openBox();
+    await loadDict();
+    const hit=findInDict(word);
+    if(hit){
+      const blocks=hit.entries.slice(0,4).map(e=>{
+        let s=`<p><b>${esc(e.p)}</b> ${esc(e.z)}</p>`;
+        if(e.e)s+=`<p style="font-size:.82rem;opacity:.9">例：${esc(e.e)}${e.ez?"<br>"+esc(e.ez):""}</p>`;
+        if(e.t)s+=`<p style="font-size:.78rem;color:var(--wd-muted)">${esc(e.t.slice(0,120))}${e.t.length>120?"…":""}</p>`;
+        return s;
+      }).join('<hr style="border:none;border-top:1px dashed var(--wd-line);margin:6px 0">');
+      const extra=`<div style="margin-top:8px"><button type="button" class="wd-chip" id="wdAskAi">🤖 用 AI 看這題用法</button></div>`;
+      const baseNote=hit.base!==word.toLowerCase()?`<p style="font-size:.76rem;color:var(--wd-muted)">原型：<b>${esc(hit.base)}</b></p>`:"";
+      if(!history.includes(word)){history.unshift(word);if(history.length>6)history.pop();renderHist();}
+      showWord(word,baseNote+blocks+extra,"📚 單字APP");
+      const ab=$("wdAskAi");
+      if(ab)ab.onclick=()=>cache.has("ai:"+word)?showWord(word,cache.get("ai:"+word),"🤖 AI 查詢"):lookupAI(word);
+      return;
+    }
+    if(cache.has("ai:"+word)){showWord(word,cache.get("ai:"+word),"🤖 AI 查詢");return;}
+    lookupAI(word);
+  }
+  $("wdForm").onsubmit=e=>{e.preventDefault();lookup(inp.value);};
+  const wrap=document.querySelector(".wrap");
+  if(wrap){
+    wrap.addEventListener("mouseup",()=>{
+      const s=(window.getSelection?window.getSelection().toString():"").trim();
+      if(s&&/^[A-Za-z][A-Za-z\s'-]{0,36}$/.test(s)&&s.split(/\s+/).length<=4)inp.value=s;
+    });
+    wrap.addEventListener("dblclick",()=>{
+      const s=(window.getSelection?window.getSelection().toString():"").trim();
+      if(s&&/^[A-Za-z][A-Za-z'-]{1,28}$/.test(s)){inp.value=s;lookup(s);}
+    });
+  }
+})();
 </script>
 </body>
 </html>
