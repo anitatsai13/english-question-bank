@@ -271,12 +271,13 @@ window.zoomImg=src=>{const z=$('zoom');z.querySelector('img').src=src;z.style.di
 
 /* ===== 篩選 ===== */
 const FKEY='qb_filter_v1';
-let F={b:[],l:[],t:[],s:[],c:[],d:[]};
+let F={b:[],l:[],t:[],s:[],c:[],d:[],k:[]};
 (function(){const f=LS.get(FKEY,null);if(f)Object.keys(F).forEach(k=>{if(Array.isArray(f[k]))F[k]=f[k];});})();
 const has=(arr,v)=>!arr.length||arr.indexOf(v)>=0;
 const tog=(arr,v)=>{const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);};
+const qType=q=>q.k==='f'?'f':'mc';
 function inScope(q,skip){
-  return (skip==='b'||has(F.b,q.b))&&(skip==='l'||has(F.l,lessonKey(q)))&&(skip==='t'||has(F.t,q.t))&&(skip==='s'||has(F.s,q.t+'/'+q.s))&&(skip==='c'||has(F.c,q.c))&&(skip==='d'||has(F.d,q.d));
+  return (skip==='b'||has(F.b,q.b))&&(skip==='l'||has(F.l,lessonKey(q)))&&(skip==='t'||has(F.t,q.t))&&(skip==='s'||has(F.s,q.t+'/'+q.s))&&(skip==='c'||has(F.c,q.c))&&(skip==='d'||has(F.d,q.d))&&(skip==='k'||has(F.k,qType(q)));
 }
 const pool=()=>D.filter(q=>inScope(q));
 const nUnits=a=>a.reduce((n,q)=>n+(q.k==='g'?q.u.length:1),0);
@@ -301,6 +302,9 @@ function renderFilter(){
   }else{
     h+=row('課別',chip(!F.l.length,'全部',null,'l:*')+ls.map(k=>chip(F.l.indexOf(k)>=0,LNAME(k.split('|')[1]),cl[k],'l:'+k)).join(''));
   }
+  // 題型
+  let ck=count('k',qType);
+  h+=row('題型',chip(!F.k.length,'全部',null,'k:*')+[['mc','☑️ 選擇題'],['f','✏️ 填空題']].map(x=>chip(F.k.indexOf(x[0])>=0,x[1],ck[x[0]]||0,'k:'+x[0])).join(''));
   // 主題
   let ct=count('t',q=>q.t);
   h+=row('主題',chip(!F.t.length,'全部',null,'t:*')+TOPICS.map(t=>chip(F.t.indexOf(t[0])>=0,t[1]+' '+t[0],ct[t[0]]||0,'t:'+t[0])).join(''));
