@@ -194,6 +194,7 @@
   .wd-word{font-size:1.05rem;font-weight:900;color:var(--wd-brand)}
   .wd-spk{background:var(--wd-soft);border:1px solid var(--wd-line);color:var(--wd-ink);border-radius:8px;padding:2px 8px;font-size:.78rem;font-weight:700;cursor:pointer}
   .wd-body p{margin:0 0 6px}.wd-body p:last-child{margin:0}
+  .wd-hl{background:#fef08a;color:#1e293b;padding:1px 4px;border-radius:4px;font-weight:700}
   .wd-fab{position:fixed;right:18px;bottom:74px;z-index:55;padding:9px 14px;border-radius:999px;border:1px solid #3b5580;background:#1e293b;color:#e2e8f0;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3);display:none}
   .wd-fab:hover{border-color:#60a5fa}
   :root:has(meta[name="color-scheme"][content="light"]) .wd-fab{background:#fff;color:#1e293b;border-color:#c7d4e8}
@@ -777,7 +778,7 @@ addEventListener("scroll",()=>backTop.classList.toggle("show",scrollY>320),{pass
     histEl.querySelectorAll(".wd-chip").forEach(c=>c.onclick=()=>{inp.value=c.dataset.w;lookup(c.dataset.w);});
   }
   function fmtWd(t){
-    return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join("");
+    return esc(t).replace(/==([^=]+)==/g,'<mark class="wd-hl">$1</mark>').replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join("");
   }
   function showWord(word,html,badge){
     res.classList.add("show");
@@ -797,8 +798,12 @@ addEventListener("scroll",()=>backTop.classList.toggle("show",scrollY>320),{pass
     showWord(word,'<p style="opacity:.7">單字庫未收錄，改用 AI 查詢…</p>',"🤖 AI 查詢");
     const qEl=document.querySelector(".qcard .qtxt, .qcard .q");
     const ctx=qEl?qEl.textContent.trim().slice(0,220):"";
-    const prompt=`你是臺灣國中英文老師。請用繁體中文簡潔說明英文單字或片語「${word}」：`+(ctx?`\n（目前題目例句參考：${ctx}）`:"")+
-      `\n請按以下三點條列回答（每點 1 句話，總字數 120 字內）：\n1. **詞性與中文意思**：\n2. **在這題的意思／重點用法**：\n3. **國中例句與翻譯**：`;
+    const isSentence=word.split(/\s+/).length>=4||/[,.;!?]/.test(word);
+    const prompt=isSentence
+      ? `你是臺灣國中英文老師。請用繁體中文，以「句子結構拆解」的方式為國中生講解這個英文句子：「${word}」`+(ctx&&ctx!==word?`\n（目前題目例句參考：${ctx}）`:"")+
+        `\n請按以下三點條列回答（簡潔好讀、適合窄欄閱讀，總字數 220 字內）：\n1. **整句中文意思**：\n2. **句型骨架拆解**：拆出主詞、動詞／助動詞、受詞、連接詞或修飾語（若為對等或從屬子句請分段標示）。\n3. **重點文法與片語**：點出必考關鍵規則（例如 ==助動詞＋原形動詞==、==代名詞放中間== 等），請用 ==重點== 標出 1～3 個最核心規則。`
+      : `你是臺灣國中英文老師。請用繁體中文簡潔說明英文單字或片語「${word}」：`+(ctx?`\n（目前題目例句參考：${ctx}）`:"")+
+        `\n請按以下三點條列回答（每點 1 句話，總字數 120 字內，關鍵考點可用 ==重點== 標示）：\n1. **詞性與中文意思**：\n2. **在這題的意思／重點用法**：\n3. **國中例句與翻譯**：`;
     try{
       const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{
         method:"POST",headers:{"Content-Type":"application/json"},
@@ -846,7 +851,7 @@ addEventListener("scroll",()=>backTop.classList.toggle("show",scrollY>320),{pass
   if(wrap){
     wrap.addEventListener("mouseup",()=>{
       const s=(window.getSelection?window.getSelection().toString():"").trim();
-      if(s&&/^[A-Za-z][A-Za-z\s'-]{0,36}$/.test(s)&&s.split(/\s+/).length<=4)inp.value=s;
+      if(s&&/^[A-Za-z][A-Za-z0-9\s'",.;:?!()-]{0,180}$/.test(s))inp.value=s;
     });
     wrap.addEventListener("dblclick",()=>{
       const s=(window.getSelection?window.getSelection().toString():"").trim();
